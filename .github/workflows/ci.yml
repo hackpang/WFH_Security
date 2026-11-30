@@ -38,8 +38,23 @@ jobs:
           distribution: temurin
           java-version: "8"
           cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
       - name: Check Java source
         run: mvn -B -ntp -DskipTests test-compile pmd:check
+      - name: Add static analysis summary
+        if: always()
+        run: python3 .github/scripts/ci-summary.py quality
+      - name: Upload static analysis reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-reports
+          path: |
+            target/pmd.xml
+            target/reports/pmd.html
+          if-no-files-found: ignore
 
   tests:
     name: Unit tests and coverage
@@ -52,10 +67,16 @@ jobs:
           distribution: temurin
           java-version: "8"
           cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
       - name: Run unit tests and check coverage
         run: mvn -B -ntp verify
       - name: Check unit test effectiveness
         run: mvn -B -ntp org.pitest:pitest-maven:mutationCoverage
+      - name: Add test and coverage summary
+        if: always()
+        run: python3 .github/scripts/ci-summary.py tests
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -64,6 +85,7 @@ jobs:
           path: |
             target/site/jacoco/
             target/pit-reports/
+            target/surefire-reports/TEST-*.xml
           if-no-files-found: ignore
 
   package:

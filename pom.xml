@@ -114,6 +114,10 @@
                         <param>com.wfhsecurity.WfhSecurityApplicationTests</param>
                     </targetTests>
                     <mutationThreshold>80</mutationThreshold>
+                    <outputFormats>
+                        <param>HTML</param>
+                        <param>XML</param>
+                    </outputFormats>
                 </configuration>
             </plugin>
         </plugins>
