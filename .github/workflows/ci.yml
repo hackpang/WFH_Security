@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: ["feature/wfh_security"]
+  pull_request:
+    branches: ["feature/wfh_security"]
+  workflow_dispatch:
+    inputs:
+      run_quality:
+        description: Run Java static analysis
+        type: boolean
+        required: false
+        default: true
+      run_tests:
+        description: Run unit tests, coverage, and mutation testing
+        type: boolean
+        required: false
+        default: true
+      build_package:
+        description: Build the deployable JAR
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Java static analysis
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.run_quality) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[skip-quality]')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+          cache: maven
+      - name: Check Java source
+        run: mvn -B -ntp -DskipTests test-compile pmd:check
+
+  tests:
+    name: Unit tests and coverage
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.run_tests) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[skip-tests]')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+          cache: maven
+      - name: Run unit tests and check coverage
+        run: mvn -B -ntp verify
+      - name: Check unit test effectiveness
+        run: mvn -B -ntp org.pitest:pitest-maven:mutationCoverage
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            target/site/jacoco/
+            target/pit-reports/
+          if-no-files-found: ignore
+
+  package:
+    name: Build Alibaba Cloud deployment JAR
+    needs: [quality, tests]
+    if: ${{ !cancelled() && (needs.quality.result == 'success' || needs.quality.result == 'skipped') && (needs.tests.result == 'success' || needs.tests.result == 'skipped') && (github.event_name != 'workflow_dispatch' || inputs.build_package) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[skip-package]')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+          cache: maven
+      - name: Package executable JAR
+        run: mvn -B -ntp -DskipTests package
+      - name: Upload deployment package
+        uses: actions/upload-artifact@v4
+        with:
+          name: aliyun-deployment-jar
+          path: target/*.jar
+          if-no-files-found: error
