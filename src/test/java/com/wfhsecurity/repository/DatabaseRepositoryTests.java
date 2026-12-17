@@ -173,13 +173,4 @@ class DatabaseRepositoryTests {
         assertNull(feedbackRepository.selectById(FEEDBACK_ID));
     }
 
-
-    @Test
-    public void test(){
-        UserConfigUpdateVo userConfigUpdateVo = new UserConfigUpdateVo();
-        userConfigUpdateVo.setWeeks(Lists.newArrayList(1,3,4,5));
-        userConfigUpdateVo.setHours(Lists.newArrayList(12,4,4));
-        userConfigUpdateVo.setEmergencyContactPhone("1880012831923");
-        System.out.println(JSON.toJSONString(userConfigUpdateVo));
-    }
 }
