@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wfhsecurity.mapper.FeedbackMapper">
+
+    <!--
+      创建和更新时间由数据库默认值及 ON UPDATE 规则维护。
+    -->
+    <select id="selectById" resultType="com.wfhsecurity.entity.Feedback">
+        SELECT feedback_id, open_id, open_name, feed_back_msg, feedback_status,
+               feedback_flow, ext_info, gmt_create_time, gmt_update_time
+        FROM Wfh_Security_Feedback
+        WHERE feedback_id = #{feedbackId}
+    </select>
+
+    <select id="selectAll" resultType="com.wfhsecurity.entity.Feedback">
+        SELECT feedback_id, open_id, open_name, feed_back_msg, feedback_status,
+               feedback_flow, ext_info, gmt_create_time, gmt_update_time
+        FROM Wfh_Security_Feedback
+        ORDER BY feedback_id
+    </select>
+
+    <insert id="insert" parameterType="com.wfhsecurity.entity.Feedback">
+        <!--
+          插入时省略数据库自动维护的创建和更新时间。
+        -->
+        INSERT INTO Wfh_Security_Feedback
+            (feedback_id, open_id, open_name, feed_back_msg, feedback_status, feedback_flow, ext_info)
+        VALUES
+            (#{feedbackId}, #{openId}, #{openName}, #{feedBackMsg}, #{feedbackStatus},
+             #{feedbackFlow}, #{extInfo})
+    </insert>
+
+    <update id="updateById" parameterType="com.wfhsecurity.entity.Feedback">
+        <!--
+          整行更新；null 会清空对应可空列，更新时间由数据库自动刷新。
+        -->
+        UPDATE Wfh_Security_Feedback
+        SET open_id = #{openId},
+            open_name = #{openName},
+            feed_back_msg = #{feedBackMsg},
+            feedback_status = #{feedbackStatus},
+            feedback_flow = #{feedbackFlow},
+            ext_info = #{extInfo}
+        WHERE feedback_id = #{feedbackId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM Wfh_Security_Feedback
+        WHERE feedback_id = #{feedbackId}
+    </delete>
+</mapper>

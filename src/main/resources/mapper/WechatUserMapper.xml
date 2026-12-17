@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wfhsecurity.mapper.WechatUserMapper">
+
+    <!--
+      创建和更新时间由数据库默认值及 ON UPDATE 规则维护。
+    -->
+    <select id="selectById" resultType="com.wfhsecurity.entity.WechatUser">
+        SELECT open_id, open_name, user_config, user_status, job_last_update_time,
+               ext_info, gmt_created_time, gmt_updated_time
+        FROM Wfh_Security_Wechat_User
+        WHERE open_id = #{openId}
+    </select>
+
+    <select id="selectAll" resultType="com.wfhsecurity.entity.WechatUser">
+        SELECT open_id, open_name, user_config, user_status, job_last_update_time,
+               ext_info, gmt_created_time, gmt_updated_time
+        FROM Wfh_Security_Wechat_User
+        ORDER BY open_id
+    </select>
+
+    <insert id="insert" parameterType="com.wfhsecurity.entity.WechatUser">
+        <!--
+          插入时省略数据库自动维护的时间列。
+        -->
+        INSERT INTO Wfh_Security_Wechat_User
+            (open_id, open_name, user_config, user_status, job_last_update_time, ext_info)
+        VALUES
+            (#{openId}, #{openName}, #{userConfig}, #{userStatus}, #{jobLastUpdateTime}, #{extInfo})
+    </insert>
+
+    <update id="updateById" parameterType="com.wfhsecurity.entity.WechatUser">
+        <!--
+          整行更新；null 会清空对应可空列，更新时间由数据库自动刷新。
+        -->
+        UPDATE Wfh_Security_Wechat_User
+        SET open_name = #{openName},
+            user_config = #{userConfig},
+            user_status = #{userStatus},
+            job_last_update_time = #{jobLastUpdateTime},
+            ext_info = #{extInfo}
+        WHERE open_id = #{openId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM Wfh_Security_Wechat_User
+        WHERE open_id = #{openId}
+    </delete>
+</mapper>

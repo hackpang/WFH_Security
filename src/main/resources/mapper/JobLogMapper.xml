@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wfhsecurity.mapper.JobLogMapper">
+
+    <!--
+      创建和更新时间由数据库默认值及 ON UPDATE 规则维护。
+    -->
+    <select id="selectById" resultType="com.wfhsecurity.entity.JobLog">
+        SELECT job_id, open_id, open_name, send_flag, user_config, ext_info,
+               gmt_create_time, gmt_update_time, execute_time
+        FROM Wfh_Security_Job_Log
+        WHERE job_id = #{jobId}
+    </select>
+
+    <select id="selectAll" resultType="com.wfhsecurity.entity.JobLog">
+        SELECT job_id, open_id, open_name, send_flag, user_config, ext_info,
+               gmt_create_time, gmt_update_time, execute_time
+        FROM Wfh_Security_Job_Log
+        ORDER BY job_id
+    </select>
+
+    <insert id="insert" parameterType="com.wfhsecurity.entity.JobLog">
+        <!--
+          插入时省略数据库自动维护的创建和更新时间。
+        -->
+        INSERT INTO Wfh_Security_Job_Log
+            (job_id, open_id, open_name, send_flag, user_config, ext_info, execute_time)
+        VALUES
+            (#{jobId}, #{openId}, #{openName}, #{sendFlag}, #{userConfig}, #{extInfo}, #{executeTime})
+    </insert>
+
+    <update id="updateById" parameterType="com.wfhsecurity.entity.JobLog">
+        <!--
+          整行更新；null 会清空对应可空列，更新时间由数据库自动刷新。
+        -->
+        UPDATE Wfh_Security_Job_Log
+        SET open_id = #{openId},
+            open_name = #{openName},
+            send_flag = #{sendFlag},
+            user_config = #{userConfig},
+            ext_info = #{extInfo},
+            execute_time = #{executeTime}
+        WHERE job_id = #{jobId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM Wfh_Security_Job_Log
+        WHERE job_id = #{jobId}
+    </delete>
+</mapper>
