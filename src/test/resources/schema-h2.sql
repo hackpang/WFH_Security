@@ -2,7 +2,7 @@
  * 仅供 H2 集成测试初始化，
  * 禁止用于 Docker MySQL 或生产库。
  */
-CREATE TABLE Wfh_Security_Wechat_User (
+CREATE TABLE IF NOT EXISTS Wfh_Security_Wechat_User (
     open_id VARCHAR(50) PRIMARY KEY,
     open_name VARCHAR(100),
     user_config VARCHAR(255),
@@ -13,7 +13,7 @@ CREATE TABLE Wfh_Security_Wechat_User (
     gmt_updated_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE Wfh_Security_Job_Log (
+CREATE TABLE IF NOT EXISTS Wfh_Security_Job_Log (
     job_id VARCHAR(50) PRIMARY KEY,
     open_id VARCHAR(50) NOT NULL,
     open_name VARCHAR(100),
@@ -25,7 +25,7 @@ CREATE TABLE Wfh_Security_Job_Log (
     execute_time TIMESTAMP NOT NULL
 );
 
-CREATE TABLE Wfh_Security_Job_Log_Archive (
+CREATE TABLE IF NOT EXISTS Wfh_Security_Job_Log_Archive (
     job_id VARCHAR(50) PRIMARY KEY,
     open_id VARCHAR(50) NOT NULL,
     open_name VARCHAR(100),
@@ -38,7 +38,7 @@ CREATE TABLE Wfh_Security_Job_Log_Archive (
     execute_time TIMESTAMP NOT NULL
 );
 
-CREATE TABLE Wfh_Security_Feedback (
+CREATE TABLE IF NOT EXISTS Wfh_Security_Feedback (
     feedback_id VARCHAR(50) PRIMARY KEY,
     open_id VARCHAR(50) NOT NULL,
     open_name VARCHAR(100),

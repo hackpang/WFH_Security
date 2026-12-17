@@ -4,28 +4,27 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import com.alibaba.fastjson2.JSON;
 import com.wfhsecurity.entity.Feedback;
 import com.wfhsecurity.entity.JobLog;
 import com.wfhsecurity.entity.JobLogArchive;
 import com.wfhsecurity.entity.WechatUser;
 import java.time.LocalDateTime;
+
+import com.wfhsecurity.vo.UserConfigUpdateVo;
+import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 /**
  * 使用独立内存 H2 验证 Repository，不访问真实 MySQL 数据。
  */
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:wfh_security;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=classpath:schema-h2.sql"
-})
+@SpringBootTest
+@ActiveProfiles("test")
 class DatabaseRepositoryTests {
 
     private static final String OPEN_ID = "oRepositoryTest";
@@ -172,5 +171,15 @@ class DatabaseRepositoryTests {
         assertEquals("Updated feedback", updated.getFeedBackMsg());
         assertEquals(1, feedbackRepository.deleteById(FEEDBACK_ID));
         assertNull(feedbackRepository.selectById(FEEDBACK_ID));
+    }
+
+
+    @Test
+    public void test(){
+        UserConfigUpdateVo userConfigUpdateVo = new UserConfigUpdateVo();
+        userConfigUpdateVo.setWeeks(Lists.newArrayList(1,3,4,5));
+        userConfigUpdateVo.setHours(Lists.newArrayList(12,4,4));
+        userConfigUpdateVo.setEmergencyContactPhone("1880012831923");
+        System.out.println(JSON.toJSONString(userConfigUpdateVo));
     }
 }

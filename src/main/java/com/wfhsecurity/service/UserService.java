@@ -1,10 +1,14 @@
 package com.wfhsecurity.service;
 
 
+import com.alibaba.fastjson2.JSON;
+import com.wfhsecurity.dto.UserConfigDto;
 import com.wfhsecurity.dto.WechatUserDto;
 import com.wfhsecurity.entity.WechatUser;
 import com.wfhsecurity.enums.UserStatusEnum;
 import com.wfhsecurity.repository.WechatUserRepository;
+import com.wfhsecurity.vo.UserConfigUpdateVo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,6 +17,7 @@ import java.util.Objects;
 /**
  * 用户操作相关service
  */
+@Slf4j
 @Service
 public class UserService {
 
@@ -45,5 +50,29 @@ public class UserService {
             userDto.setUserConfig(wechatUser.getUserConfig());
             return userDto;
         }
+    }
+
+    public Boolean upsertUserConfig(UserConfigUpdateVo userConfigUpdateVo) {
+        if (Objects.isNull(userConfigUpdateVo)) {
+            throw new IllegalArgumentException("UserConfig cannot be null or empty");
+        }
+        //先查出来现有用户的配置
+        WechatUser wechatUser = wechatUserRepository.selectById(userConfigUpdateVo.getOpenId());
+        log.info("[UserService.upsertUserConfig] query existing user config: {}", JSON.toJSONString(wechatUser));
+        //如果用户不存在，则抛出异常
+        if (Objects.isNull(wechatUser)) {
+            throw new RuntimeException("UserConfig is null");
+        }
+        UserConfigDto userConfig = new UserConfigDto();
+        userConfig.setWeeks(userConfigUpdateVo.getWeeks());
+        userConfig.setHours(userConfigUpdateVo.getHours());
+        userConfig.setEmergencyContactPhone(userConfigUpdateVo.getEmergencyContactPhone());
+        userConfig.setImportantHelperPhone(userConfigUpdateVo.getImportantHelperPhone());
+        wechatUser.setUserConfig(JSON.toJSONString(userConfig));
+
+        log.info("[UserService.upsertUserConfig] update user config: {}", JSON.toJSONString(wechatUser));
+        int updateCount = wechatUserRepository.updateById(wechatUser);
+        return true;
+
     }
 }
