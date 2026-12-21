@@ -4,9 +4,9 @@ package com.wfhsecurity.enums;
  * 发送标志枚举
  */
 public enum SendFlagEnum {
-    SEND(Boolean.FALSE, "未发送"),
+    SEND(Boolean.TRUE, "已发送"),
 
-    NOT_SEND(Boolean.TRUE, "已发送");
+    NOT_SEND(Boolean.FALSE, "未发送");
 
     /**
      * 发送标志
