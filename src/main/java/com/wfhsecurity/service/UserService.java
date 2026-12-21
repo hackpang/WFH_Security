@@ -71,7 +71,6 @@ public class UserService {
      * @param userConfigUpdateVo
      * @return
      */
-    @Transactional
     public Boolean upsertUserConfig(UserConfigUpdateVo userConfigUpdateVo) {
         if (Objects.isNull(userConfigUpdateVo)) {
             throw new IllegalArgumentException("UserConfig cannot be null or empty");

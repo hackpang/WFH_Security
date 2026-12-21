@@ -45,7 +45,8 @@ public class JobService {
      */
     @Async("WfhTaskExecutor")
     public CompletableFuture<Void> generateJobDetail(String openId) {
-        log.info("[UserService.generateJobDetail] generate job detail for openId: {}", openId);
+        log.info("[JobService.generateJobDetail] generate job detail for openId: {}", openId);
+
         if (openId == null || openId.isEmpty()) {
             throw new IllegalArgumentException("OpenId cannot be null or empty");
         }
@@ -86,6 +87,7 @@ public class JobService {
         // 更新用户的 jobLastUpdateTime 字段为当前时间
         wechatUser.setJobLastUpdateTime(java.time.LocalDateTime.now());
         int updateCount = wechatUserRepository.updateById(wechatUser);
+
         return CompletableFuture.completedFuture(null);
     }
 
