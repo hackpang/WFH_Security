@@ -25,6 +25,19 @@ public class JobLogRepository {
         return mapper.selectById(jobId);
     }
 
+    public List<JobLog> selectByIdAndStatus(String jobId, Integer status) {
+        return mapper.selectByIdAndStatus(jobId, status);
+    }
+
+    /**
+     * 通过用户的openId查询该用户的所有任务记录
+     * @param openId
+     * @return
+     */
+    public List<JobLog> selectByOpenId(String openId) {
+        return mapper.selectByOpenId(openId);
+    }
+
     public List<JobLog> selectAll() {
         return mapper.selectAll();
     }
@@ -38,5 +51,13 @@ public class JobLogRepository {
 
     public int deleteById(String jobId) {
         return mapper.deleteById(jobId);
+    }
+
+    /**
+     * 批量删除任务记录
+     * @param deleteIds
+     */
+    public void deleteByJobIds(List<String> deleteIds) {
+        mapper.deleteByJobIds(deleteIds);
     }
 }

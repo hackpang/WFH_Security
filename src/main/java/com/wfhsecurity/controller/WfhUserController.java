@@ -7,6 +7,7 @@ import com.wfhsecurity.dto.WechatUserDto;
 import com.wfhsecurity.entity.Response;
 import com.wfhsecurity.enums.ReturnCodeEnum;
 import java.security.SecureRandom;
+import java.util.Arrays;
 import java.util.Objects;
 
 import com.wfhsecurity.service.UserService;
@@ -72,26 +73,17 @@ public class WfhUserController {
     public Response<String> upsertUserConfig(@RequestBody UserConfigUpdateVo userConfigUpdateVo){
         log.info("[WfhUserController.upsertUserConfig] param: {}", JSON.toJSONString(userConfigUpdateVo));
         try {
-            if (Objects.isNull(userConfigUpdateVo)
-                    || StringUtils.isBlank(userConfigUpdateVo.getOpenId())
-                    || CollectionUtils.isEmpty(userConfigUpdateVo.getWeeks())
-                    || CollectionUtils.isEmpty(userConfigUpdateVo.getHours())
-                    || StringUtils.isBlank(userConfigUpdateVo.getEmergencyContactPhone())) {
-                Response<String> response = new Response<>();
-                response.setCode(ReturnCodeEnum.FAIL.getCode());
-                response.setMessage("用户配置有缺失，请检查后重新提交");
-                return response;
-            }
-
+            Response<String> response = new Response<>();
+            // 验证用户配置参数是否合法
+            validateUserConfig(userConfigUpdateVo);
+            //更新用户配置参数
             Boolean result = userService.upsertUserConfig(userConfigUpdateVo);
             if (BooleanUtils.isTrue(result)) {
-                Response<String> response = new Response<>();
                 response.setCode(ReturnCodeEnum.SUCCESS.getCode());
                 response.setMessage(ReturnCodeEnum.SUCCESS.getDesc());
                 response.setData("用户配置更新成功");
                 return response;
             } else {
-                Response<String> response = new Response<>();
                 response.setCode(ReturnCodeEnum.FAIL.getCode());
                 response.setMessage("用户配置更新失败，请稍后再试");
                 return response;
@@ -105,6 +97,70 @@ public class WfhUserController {
         }
     }
 
+    private void validateUserConfig(UserConfigUpdateVo userConfigUpdateVo) {
+        //1.非空检查
+        if (Objects.isNull(userConfigUpdateVo)
+                || StringUtils.isBlank(userConfigUpdateVo.getOpenId())
+                || CollectionUtils.isEmpty(userConfigUpdateVo.getWeeks())
+                || CollectionUtils.isEmpty(userConfigUpdateVo.getHours())
+                || StringUtils.isBlank(userConfigUpdateVo.getEmergencyContactPhone())) {
+            throw new IllegalArgumentException("用户配置有缺失，请检查参数");
+        }
+
+        //用户配置的紧急联系人手机号格式检查
+        if (userConfigUpdateVo.getEmergencyContactPhone().length() > 2){
+            throw new IllegalArgumentException("紧急联系人手机号不能大于2个");
+        }
+        Arrays.stream(userConfigUpdateVo.getEmergencyContactPhone().split(",")).forEach(phone -> {
+            if (!phone.matches("^1[3-9]\\d{9}$")) {
+                throw new IllegalArgumentException("紧急联系人手机号格式不正确，请检查参数");
+            }
+        });
+
+        if (StringUtils.isNotBlank(userConfigUpdateVo.getImportantHelperPhone())) {
+            //用户配置的同事手机号格式检查
+            if (userConfigUpdateVo.getImportantHelperPhone().length() > 2){
+                throw new IllegalArgumentException("同事不能大于2个");
+            }
+            Arrays.stream(userConfigUpdateVo.getImportantHelperPhone().split(",")).forEach(phone -> {
+                if (!phone.matches("^1[3-9]\\d{9}$")) {
+                    throw new IllegalArgumentException("同事手机号格式不正确，请检查参数");
+                }
+            });
+        }
+
+        //weeks值检查
+        for (Integer week : userConfigUpdateVo.getWeeks()) {
+            if (week < 1 || week > 7) {
+                throw new IllegalArgumentException("weeks值不合法，请检查参数");
+            }
+        }
+        //不能有重复的week值
+        if (userConfigUpdateVo.getWeeks().size() != userConfigUpdateVo.getWeeks().stream().distinct().count()) {
+            throw new IllegalArgumentException("weeks值不能有重复，请检查参数");
+        }
+        //weeks不能超过7个
+        if (userConfigUpdateVo.getWeeks().size() > 7) {
+            throw new IllegalArgumentException("weeks值不能超过7个，请检查参数");
+        }
+
+
+        //hours值检查
+        for (Integer hour : userConfigUpdateVo.getHours()) {
+            if (hour < 0 || hour > 23) {
+                throw new IllegalArgumentException("hours值不合法，请检查参数");
+            }
+        }
+        //hours重复值检查
+        if(userConfigUpdateVo.getHours().size() != userConfigUpdateVo.getHours().stream().distinct().count()) {
+            throw new IllegalArgumentException("hours值不能有重复，请检查参数");
+        }
+        //hours不能超过3个
+        if (userConfigUpdateVo.getHours().size() > 3) {
+            throw new IllegalArgumentException("hours值不能超过3个，请检查参数");
+        }
+
+    }
 
 
     /**

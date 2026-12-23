@@ -20,4 +20,10 @@ public interface JobLogMapper {
     int updateById(JobLog jobLog);
 
     int deleteById(String jobId);
+
+    List<JobLog> selectByIdAndStatus(String jobId, Integer status);
+
+    List<JobLog> selectByOpenId(String openId);
+
+    void deleteByJobIds(List<String> deleteIds);
 }

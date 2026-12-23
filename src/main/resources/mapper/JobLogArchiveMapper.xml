@@ -32,6 +32,20 @@
              #{extInfo}, #{executeTime})
     </insert>
 
+
+    <insert id="insertAll">
+        <!--
+          批量插入任务归档记录。
+        -->
+        INSERT INTO Wfh_Security_Job_Log_Archive
+            (job_id, open_id, open_name, send_flag, user_config, job_status, ext_info, execute_time)
+        VALUES
+            <foreach collection="archivedJobs" item="item" separator=",">
+                (#{item.jobId}, #{item.openId}, #{item.openName}, #{item.sendFlag}, #{item.userConfig}, #{item.jobStatus},
+                 #{item.extInfo}, #{item.executeTime})
+            </foreach>
+    </insert>
+
     <update id="updateById" parameterType="com.wfhsecurity.entity.JobLogArchive">
         <!--
           整行更新；null 会清空对应可空列，更新时间由数据库自动刷新。

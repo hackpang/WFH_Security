@@ -21,6 +21,20 @@
         ORDER BY job_id
     </select>
 
+    <select id="selectByIdAndStatus" resultType="com.wfhsecurity.entity.JobLog">
+        SELECT job_id, open_id, open_name, send_flag, user_config, ext_info,
+               gmt_create_time, gmt_update_time, execute_time
+        FROM Wfh_Security_Job_Log
+        WHERE job_id = #{jobId} AND send_flag = #{status}
+    </select>
+
+    <select id="selectByOpenId" resultType="com.wfhsecurity.entity.JobLog">
+        SELECT job_id, open_id, open_name, send_flag, user_config, ext_info,
+               gmt_create_time, gmt_update_time, execute_time
+        FROM Wfh_Security_Job_Log
+        WHERE open_id = #{openId}
+    </select>
+
     <insert id="insert" parameterType="com.wfhsecurity.entity.JobLog">
         <!--
           插入时省略数据库自动维护的创建和更新时间。
@@ -48,5 +62,13 @@
     <delete id="deleteById">
         DELETE FROM Wfh_Security_Job_Log
         WHERE job_id = #{jobId}
+    </delete>
+
+    <delete id="deleteByJobIds">
+        DELETE FROM Wfh_Security_Job_Log
+        WHERE job_id IN
+        <foreach collection="deleteIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
     </delete>
 </mapper>

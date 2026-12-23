@@ -39,4 +39,8 @@ public class JobLogArchiveRepository {
     public int deleteById(String jobId) {
         return mapper.deleteById(jobId);
     }
+
+    public void insertAll(List<JobLogArchive> archivedJobs) {
+        mapper.insertAll(archivedJobs);
+    }
 }

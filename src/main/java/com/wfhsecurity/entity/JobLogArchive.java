@@ -19,10 +19,16 @@ public class JobLogArchive {
      */
     private String userConfig;
     /**
-     * 处理结果：1 用户签到成功，2 短信发送成功，3 短信发送失败。
+     * 处理结果
+     * @see com.wfhsecurity.enums.JobStatusEnum
      */
     private Integer jobStatus;
+
+    /**
+     * 扩展信息
+     */
     private String extInfo;
+
     /**
      * 创建时间由数据库默认值生成。
      */

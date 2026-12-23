@@ -3,23 +3,27 @@ package com.wfhsecurity.service;
 import com.alibaba.fastjson2.JSON;
 import com.wfhsecurity.dto.UserConfigDto;
 import com.wfhsecurity.entity.JobLog;
+import com.wfhsecurity.entity.JobLogArchive;
 import com.wfhsecurity.entity.WechatUser;
+import com.wfhsecurity.enums.JobStatusEnum;
 import com.wfhsecurity.enums.SendFlagEnum;
 import com.wfhsecurity.enums.UserStatusEnum;
+import com.wfhsecurity.repository.JobLogArchiveRepository;
 import com.wfhsecurity.repository.JobLogRepository;
 import com.wfhsecurity.repository.WechatUserRepository;
 import com.wfhsecurity.utils.WFHCommonUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 /**
  * 定时任务相关service
@@ -33,6 +37,9 @@ public class JobService {
 
     @Autowired
     private JobLogRepository jobLogRepository;
+
+    @Autowired
+    private JobLogArchiveRepository jobLogArchiveRepository;
 
 
     /**
@@ -61,6 +68,9 @@ public class JobService {
             log.info("[UserService.generateJobDetail] user config is null or user status is not normal, skip generating job detail for openId: {}", openId);
             throw new RuntimeException("UserConfig is null");
         }
+        //先将已有的任务查询出来，然后归档后再生成新的任务
+        archiveJobLog(openId);
+
         //判断是否在本次生成的范围之内
         UserConfigDto config = JSON.parseObject(wechatUser.getUserConfig(), UserConfigDto.class);
         if (!judgeWhetherGenerateJobDetail(config)) {
@@ -89,6 +99,31 @@ public class JobService {
         int updateCount = wechatUserRepository.updateById(wechatUser);
 
         return CompletableFuture.completedFuture(null);
+    }
+
+    /**
+     * 归档已有任务到归档表中
+     * @param openId
+     */
+    private void archiveJobLog(String openId) {
+        List<JobLog> jobLogs = jobLogRepository.selectByOpenId(openId);
+        //如果没有任务记录，则直接返回
+        if (CollectionUtils.isEmpty(jobLogs)) {
+            return;
+        }
+        //构造归档任务记录
+        List<JobLogArchive> archivedJobs = jobLogs.stream().map(item -> {
+            JobLogArchive logArchive = new JobLogArchive();
+            BeanUtils.copyProperties(item, logArchive);
+            logArchive.setJobStatus(JobStatusEnum.ARCHIVE_SUCCESS.getStatusCode());
+            return logArchive;
+        }).collect(Collectors.toList());
+
+        //删除已有的任务记录
+        List<String> deleteIds = jobLogs.stream().map(JobLog::getJobId).collect(Collectors.toList());
+        jobLogRepository.deleteByJobIds(deleteIds);
+        //添加记录到归档表中
+        jobLogArchiveRepository.insertAll(archivedJobs);
     }
 
     /**

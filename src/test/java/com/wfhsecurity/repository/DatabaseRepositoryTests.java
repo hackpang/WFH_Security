@@ -10,6 +10,7 @@ import com.wfhsecurity.entity.JobLog;
 import com.wfhsecurity.entity.JobLogArchive;
 import com.wfhsecurity.entity.WechatUser;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 
 import com.wfhsecurity.vo.UserConfigUpdateVo;
 import org.assertj.core.util.Lists;
@@ -30,6 +31,7 @@ class DatabaseRepositoryTests {
     private static final String OPEN_ID = "oRepositoryTest";
     private static final String JOB_ID = "job-repository-test";
     private static final String ARCHIVE_JOB_ID = "archive-repository-test";
+    private static final String ARCHIVE_JOB_ID_2 = "archive-repository-test-2";
     private static final String FEEDBACK_ID = "feedback-repository-test";
 
     @Autowired
@@ -50,6 +52,7 @@ class DatabaseRepositoryTests {
         wechatUserRepository.deleteById(OPEN_ID);
         jobLogRepository.deleteById(JOB_ID);
         jobLogArchiveRepository.deleteById(ARCHIVE_JOB_ID);
+        jobLogArchiveRepository.deleteById(ARCHIVE_JOB_ID_2);
         feedbackRepository.deleteById(FEEDBACK_ID);
     }
 
@@ -140,6 +143,30 @@ class DatabaseRepositoryTests {
         assertNull(updated.getExtInfo());
         assertEquals(1, jobLogArchiveRepository.deleteById(ARCHIVE_JOB_ID));
         assertNull(jobLogArchiveRepository.selectById(ARCHIVE_JOB_ID));
+    }
+
+    @Test
+    void jobLogArchiveRepositorySupportsBatchInsert() {
+        JobLogArchive first = createArchive(ARCHIVE_JOB_ID);
+        JobLogArchive second = createArchive(ARCHIVE_JOB_ID_2);
+
+        jobLogArchiveRepository.insertAll(Arrays.asList(first, second));
+
+        assertEquals(2, jobLogArchiveRepository.selectAll().size());
+        assertNotNull(jobLogArchiveRepository.selectById(ARCHIVE_JOB_ID));
+        assertNotNull(jobLogArchiveRepository.selectById(ARCHIVE_JOB_ID_2));
+    }
+
+    private JobLogArchive createArchive(String jobId) {
+        JobLogArchive archive = new JobLogArchive();
+        archive.setJobId(jobId);
+        archive.setOpenId(OPEN_ID);
+        archive.setOpenName("Repository test");
+        archive.setSendFlag(true);
+        archive.setUserConfig("{\"hours\":[\"8\"]}");
+        archive.setJobStatus(2);
+        archive.setExecuteTime(LocalDateTime.of(2026, 12, 15, 9, 0));
+        return archive;
     }
 
     @Test
